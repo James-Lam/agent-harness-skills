@@ -1,6 +1,7 @@
 ---
 name: compound-feedback
 description: Use when the user wants to capture a coding-agent correction, prevent a repeat mistake, or preserve a verified solution or successful workflow for future work.
+license: MIT
 ---
 
 # Compound Feedback

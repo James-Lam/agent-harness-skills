@@ -9,47 +9,38 @@ Two standalone [Agent Skills](https://agentskills.io/specification) for maintain
 
 ## Install the skills
 
+Both skills use the standard `SKILL.md` format. The Skills CLI can install them for Codex, Claude Code, Cursor, GitHub Copilot, Gemini CLI, OpenCode, and other supported agents. [Supported agents and skill locations](https://github.com/vercel-labs/skills/blob/main/docs/agents.md)
+
 ### Install with the Skills CLI
 
-The Skills CLI requires Node.js 22.20 or later and authenticated access to the private GitHub repository. Use your existing Git credentials or run `gh auth login` with a GitHub account that has access. [Skills CLI documentation](https://github.com/vercel-labs/skills#install-a-skill) · [Private repository authentication](https://github.com/vercel-labs/skills/blob/main/docs/commands.md#private-repositories)
-
-From your project root, run the command for your client. Each command copies both skills into the current project.
+The Skills CLI requires Node.js 22.20 or later. Run this from your project root to install both skills from the `v0.1.1` release. Select your agents and project scope if prompted. [Skills CLI documentation](https://github.com/vercel-labs/skills#install-a-skill)
 
 ```sh
-# Codex
-npx skills add https://github.com/James-Lam/agent-harness-skills \
-  --agent codex --copy \
-  --skill compound-feedback --skill harness-hygiene
-
-# Claude Code
-npx skills add https://github.com/James-Lam/agent-harness-skills \
-  --agent claude-code --copy \
+npx skills add James-Lam/agent-harness-skills@v0.1.1 \
   --skill compound-feedback --skill harness-hygiene
 ```
 
-To install one skill, keep only its `--skill` option. To install for your user account, add `--global`. Before reinstalling, review any local edits because the installer can replace a skill with the same name. [Skills CLI options](https://github.com/vercel-labs/skills/blob/main/docs/commands.md#skills-add)
+Use `--agent '*'` to target all agents the Skills CLI supports.
 
-For project installs, the CLI records the GitHub source and installed commit in `skills-lock.json`. To restore that version on another machine, run `npx skills install --agent codex` or `npx skills install --agent claude-code`. [Restore project skills](https://github.com/vercel-labs/skills#restore-project-skills)
+```sh
+npx skills add James-Lam/agent-harness-skills@v0.1.1 \
+  --agent '*' \
+  --skill compound-feedback --skill harness-hygiene
+```
+
+The wildcard uses the shared `.agents/skills/` directory and can link to agent-specific project folders that already exist. To create a missing agent-specific folder, target that agent explicitly, for example `--agent windsurf`.
+
+Keep one `--skill` option to install one skill. Add `--global` to install across projects for clients with a user-level skill directory. Before reinstalling, review any local edits because the installer can replace a skill with the same name. [Skills CLI options](https://github.com/vercel-labs/skills/blob/main/docs/commands.md#skills-add)
+
+For project installs, the CLI records the GitHub source and installed commit in `skills-lock.json`. To restore that version on another machine, run `npx skills install --agent` with your agent's ID, such as `npx skills install --agent cursor`. [Restore project skills](https://github.com/vercel-labs/skills#restore-project-skills)
 
 ### Install manually
 
-From a local checkout, copy the entire `skills/compound-feedback` or `skills/harness-hygiene` folder into the destination for your client and scope. Create the destination if needed. If the destination already contains that skill, compare the folders before replacing it.
-
-| Client | Current project | All projects for your user account |
-| --- | --- | --- |
-| Codex | `.agents/skills/` | `~/.agents/skills/` |
-| Claude Code | `.claude/skills/` | `~/.claude/skills/` |
-
-For example, a Codex project install of `harness-hygiene` should contain `.agents/skills/harness-hygiene/SKILL.md`. For another Agent Skills client, use the skill directory in its documentation. [Codex skill locations](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills) · [Claude Code skill locations](https://code.claude.com/docs/en/skills#choose-where-skills-load)
+From a local checkout, copy the entire `skills/compound-feedback` or `skills/harness-hygiene` folder into the project or user skill directory documented by your agent. For example, an agent that scans `.agents/skills/` should find `.agents/skills/harness-hygiene/SKILL.md`. If the destination already contains that skill, compare the folders before replacing it. [Skill locations by agent](https://github.com/vercel-labs/skills/blob/main/docs/agents.md)
 
 ### Verify and try a skill
 
-Open your agent in the target project and check that the skill appears in `/skills`. If it’s missing, check the destination above and restart the client. Try one of these prompts in your agent session.
-
-| Client | Capture a correction | Audit project guidance |
-| --- | --- | --- |
-| Codex | `$compound-feedback We bypassed the shared HTTP client twice. Review what would prevent it.` | `$harness-hygiene Audit the root AGENTS.md for outdated commands.` |
-| Claude Code | `/compound-feedback We bypassed the shared HTTP client twice. Review what would prevent it.` | `/harness-hygiene Audit the root AGENTS.md for outdated commands.` |
+Open your agent in the target project and look for the skill in its skill picker or list. Select it there or ask for it by name, for example, “Use `harness-hygiene` to audit the root `AGENTS.md` for outdated commands.” If the agent lacks native skill loading, [give it the Markdown directly](#use-the-markdown-directly).
 
 ## Use the Markdown directly
 
@@ -62,4 +53,8 @@ Give your agent the relevant `SKILL.md` by file path, attachment, or pasted text
 
 To apply a specific recommendation, name it and its scope, for example, “Apply the outdated command fix in the root `AGENTS.md` and verify the replacement.”
 
-See [acceptance checks](tests/acceptance.md) for verification and reproduction.
+See the [acceptance checks](tests/acceptance.md#initial-verification) for the recorded Codex runtime results and instructions to reproduce them. Claude Code has been checked for installation. Its native execution remains unverified.
+
+## License
+
+This repository is licensed under the [MIT License](LICENSE). Each skill directory includes a copy for standalone distribution.

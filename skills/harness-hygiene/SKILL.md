@@ -1,6 +1,7 @@
 ---
 name: harness-hygiene
 description: Use when the user asks to audit or maintain a repository's existing agent instructions, engineering guidance, Skills, or automated checks for drift, duplication, or gaps.
+license: MIT
 ---
 
 # Harness Hygiene
